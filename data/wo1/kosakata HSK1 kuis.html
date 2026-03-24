@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>HSK 1 词汇挑战 · 拼音+汉字测验 | lcnpalembang</title>
+    <!-- canvas-confetti 轻量烟花库 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <style>
+        /* ----- 活泼风格 + 保护 ----- */
+        * {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #c8e6c9 0%, #a5d6a7 100%);
+            font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #quiz-card {
+            background: #fffef7;
+            border: 6px solid #ffb74d;
+            border-radius: 60px;
+            padding: 20px 25px 35px;
+            width: 100%;
+            max-width: 720px;
+            box-shadow: 0 16px 0 #f57c00;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        h1 {
+            color: #1e5e9c;
+            font-size: 1.3rem;
+            background: #e1f5fe;
+            padding: 10px 15px;
+            border-radius: 40px;
+            border: 2px solid #4fc3f7;
+            display: inline-block;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        /* form nama */
+        #name-section {
+            background: #fff2e0;
+            border-radius: 50px;
+            padding: 18px 15px;
+            margin-bottom: 20px;
+            border: 2px solid #ffb74d;
+        }
+        #name-section label {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #bf360c;
+        }
+        #player-name-input {
+            font-size: 1.2rem;
+            padding: 8px 20px;
+            border-radius: 50px;
+            border: 2px solid #ffa726;
+            text-align: center;
+            width: 70%;
+            font-family: inherit;
+            margin: 10px 0;
+        }
+        #start-btn {
+            background: #ff9800;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 8px 25px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 0 #b45f06;
+        }
+        #start-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b45f06; }
+        #player-name-display {
+            background: #fff3e0;
+            padding: 5px 12px;
+            border-radius: 30px;
+            display: inline-block;
+            font-weight: bold;
+            color: #e65100;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #fff3e0;
+            padding: 8px 20px;
+            border-radius: 50px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #bf360c;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        #timer-container {
+            width: 100%;
+            height: 18px;
+            background: #eceff1;
+            border-radius: 30px;
+            margin: 8px 0 12px;
+            border: 2px solid #b0bec5;
+            overflow: hidden;
+        }
+        #timer-bar {
+            width: 100%;
+            height: 100%;
+            background: #66bb6a;
+            border-radius: 30px;
+            transition: width 0.08s linear;
+        }
+        /* 拼音 + 汉字卡片 */
+        .word-card {
+            background: #fffaec;
+            border-radius: 55px;
+            border: 4px solid #ffb74d;
+            padding: 20px 10px 25px;
+            margin: 15px 0 20px;
+            box-shadow: inset 0 1px 4px #ffe0b5, 0 8px 12px rgba(0,0,0,0.05);
+        }
+        .pinyin-area {
+            font-size: 1.9rem;
+            font-family: 'Segoe UI', 'Noto Sans', system-ui, sans-serif;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #ef6c00;
+            background: #fff3e0;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 60px;
+            margin-bottom: 12px;
+        }
+        .hanzi-area {
+            font-family: 'SimHei', 'Microsoft YaHei', 'Noto Sans CJK SC', 'SimSun', serif;
+            font-size: 70px;
+            font-weight: 800;
+            color: #0b5e9e;
+            line-height: 1.2;
+            text-shadow: 3px 3px 0 #e3f2fd;
+            letter-spacing: 6px;
+            word-break: break-word;
+            margin-top: 5px;
+        }
+        .options-grid {
+            display: grid;
+            gap: 14px;
+            margin-top: 20px;
+        }
+        .opt-btn {
+            background: white;
+            border: 3px solid #81c784;
+            border-radius: 60px;
+            padding: 12px 16px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: 0.18s;
+            color: #2e6b2f;
+            text-align: left;
+            font-family: inherit;
+        }
+        .opt-btn:hover { background: #e8f5e9; transform: scale(1.01); border-color: #4caf50; }
+        .abc-icon {
+            background: #ffa726;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 18px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        #restart-btn {
+            background: #ffb74d;
+            border: none;
+            margin-top: 15px;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 550px) {
+            .hanzi-area { font-size: 52px; letter-spacing: 2px; }
+            .pinyin-area { font-size: 1.4rem; }
+            .opt-btn { font-size: 0.9rem; padding: 10px 12px; }
+            .abc-icon { width: 30px; height: 30px; margin-right: 12px; }
+        }
+        footer {
+            font-size: 0.7rem;
+            color: #ff9800;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+        .hidden { display: none; }
+        .game-area { transition: all 0.2s; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+    </style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" onpaste="return false;">
+<div id="quiz-card">
+    <h1>📚  HSK 1 · lcnpalembang  🎯</h1>
+    <!-- 区域：输入 nama -->
+    <div id="name-section">
+        <label>🎈 Masukkan namamu dulu :</label><br>
+        <input type="text" id="player-name-input" placeholder="contoh: Budi" maxlength="20">
+        <br>
+        <button id="start-btn">✨ Mulai Permainan ✨</button>
+    </div>
+
+    <!-- 区域：游戏主界面 (默认隐藏) -->
+    <div id="game-area" class="game-area hidden">
+        <div class="stats">
+            <span>👤 Nama: <span id="player-name-display">---</span></span>
+            <span>⭐ SKOR: <span id="score">0</span> / <span id="total-questions"></span></span>
+            <span>⏱️ WAKTU: <span id="timer-text">10</span> detik</span>
+        </div>
+        <div id="timer-container">
+            <div id="timer-bar"></div>
+        </div>
+        <div class="word-card">
+            <div class="pinyin-area" id="pinyin-display">---</div>
+            <div class="hanzi-area" id="hanzi-display">---</div>
+        </div>
+        <div class="options-grid" id="options-area"></div>
+        <button id="restart-btn">🔄 Mulai Ulang (Nama Baru)</button>
+        <footer>✨ pinyin di ATAS hanzi — fokus ke HANZI besar ✨</footer>
+    </div>
+</div>
+
+<script>
+    // ======================= 词汇库 BAB 10 ~ 13 (拼音 + 印尼语) =======================
+    const vocabData = [
+        // BAB 10
+        { hanzi: "本", pinyin: "běn", arti: "kata penggolong(buku)" },
+        { hanzi: "电脑", pinyin: "diànnǎo", arti: "komputer" },
+        { hanzi: "和", pinyin: "hé", arti: "dan" },
+        { hanzi: "后面", pinyin: "hòumiàn", arti: "belakang" },
+        { hanzi: "里", pinyin: "lǐ", arti: "di dalam" },
+        { hanzi: "没有", pinyin: "méiyǒu", arti: "tidak ada" },
+        { hanzi: "能", pinyin: "néng", arti: "boleh/bisa" },
+        { hanzi: "前面", pinyin: "qiánmiàn", arti: "depan" },
+        { hanzi: "上", pinyin: "shàng", arti: "di atas/naik" },
+        { hanzi: "桌子", pinyin: "zhuōzi", arti: "meja" },
+        { hanzi: "做", pinyin: "zuò", arti: "melakukan/membuat" },
+        // BAB 11
+        { hanzi: "北京", pinyin: "Běijīng", arti: "Beijing" },
+        { hanzi: "点", pinyin: "diǎn", arti: "jam (waktu)" },
+        { hanzi: "电影", pinyin: "diànyǐng", arti: "film" },
+        { hanzi: "回", pinyin: "huí", arti: "kembali" },
+        { hanzi: "时候", pinyin: "shíhou", arti: "waktu" },
+        { hanzi: "是", pinyin: "shì", arti: "adalah" },
+        { hanzi: "我们", pinyin: "wǒmen", arti: "kami / kita" },
+        { hanzi: "现在", pinyin: "xiànzài", arti: "sekarang" },
+        { hanzi: "中午", pinyin: "zhōngwǔ", arti: "siang hari" },
+        { hanzi: "住", pinyin: "zhù", arti: "tinggal" },
+        // BAB 12
+        { hanzi: "爱", pinyin: "ài", arti: "sayang/suka" },
+        { hanzi: "来", pinyin: "lái", arti: "datang" },
+        { hanzi: "冷", pinyin: "lěng", arti: "dingin" },
+        { hanzi: "热", pinyin: "rè", arti: "panas" },
+        { hanzi: "水", pinyin: "shuǐ", arti: "air" },
+        { hanzi: "水果", pinyin: "shuǐguǒ", arti: "buah" },
+        { hanzi: "太", pinyin: "tài", arti: "terlalu" },
+        { hanzi: "天气", pinyin: "tiānqì", arti: "cuaca" },
+        { hanzi: "下雨", pinyin: "xiàyǔ", arti: "hujan" },
+        { hanzi: "小姐", pinyin: "xiǎojie", arti: "Nona" },
+        { hanzi: "些", pinyin: "xiē", arti: "beberapa" },
+        { hanzi: "怎么样", pinyin: "zěnmeyàng", arti: "bagaimana" },
+        // BAB 13
+        { hanzi: "打电话", pinyin: "dǎ diànhuà", arti: "menelepon" },
+        { hanzi: "电视", pinyin: "diànshì", arti: "televisi" },
+        { hanzi: "上午", pinyin: "shàngwǔ", arti: "pagi(menjelang siang)" },
+        { hanzi: "睡觉", pinyin: "shuìjiào", arti: "tidur" },
+        { hanzi: "喂", pinyin: "wèi", arti: "halo (telepon)" },
+        { hanzi: "喜欢", pinyin: "xǐhuān", arti: "suka" },
+        { hanzi: "学习", pinyin: "xuéxí", arti: "belajar" }
+    ];
+    const TOTAL_WORDS = vocabData.length;  // 40 kata
+
+    // ---------- state game ----------
+    let currentGameActive = false;     // apakah permainan sedang berjalan
+    let shuffledQuestions = [];         // array berisi objek soal (sudah diacak)
+    let currentIndex = 0;              // index soal yang sedang dikerjakan
+    let currentScoreVal = 0;
+    let timerInterval = null;
+    let timeLeft = 10;
+    let playerName = "";
+
+    // DOM elements
+    const nameSection = document.getElementById('name-section');
+    const gameArea = document.getElementById('game-area');
+    const playerNameInput = document.getElementById('player-name-input');
+    const startBtn = document.getElementById('start-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const playerNameDisplay = document.getElementById('player-name-display');
+    const scoreSpan = document.getElementById('score');
+    const totalQuestionsSpan = document.getElementById('total-questions');
+    const timerTextSpan = document.getElementById('timer-text');
+    const timerBar = document.getElementById('timer-bar');
+    const pinyinDisplay = document.getElementById('pinyin-display');
+    const hanziDisplay = document.getElementById('hanzi-display');
+    const optionsArea = document.getElementById('options-area');
+
+    // Helper: shuffle array (Fisher-Yates)
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // membuat urutan pertanyaan acak (setiap mulai ulang, urutan baru)
+    function buildRandomQuestions() {
+        return shuffleArray([...vocabData]);
+    }
+
+    // mendapatkan 4 distraktor berbeda (tidak sama dengan jawaban benar dan tidak sama satu sama lain)
+    function getDistractors(correctWord, count = 4) {
+        const candidates = vocabData.filter(item => item.hanzi !== correctWord.hanzi);
+        const shuffledCandidates = shuffleArray([...candidates]);
+        return shuffledCandidates.slice(0, count);
+    }
+
+    // render pilihan untuk soal saat ini
+    function renderOptionsForCurrent() {
+        if (!currentGameActive) return;
+        const currentQ = shuffledQuestions[currentIndex];
+        const distractors = getDistractors(currentQ, 4);
+        const choices = [currentQ, ...distractors];
+        const shuffledChoices = shuffleArray(choices);
+        
+        optionsArea.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+        shuffledChoices.forEach((choice, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.innerHTML = `<span class="abc-icon">${letters[idx]}</span> ${choice.arti}`;
+            btn.dataset.hanzi = choice.hanzi;
+            btn.onclick = () => handleAnswer(btn.dataset.hanzi);
+            optionsArea.appendChild(btn);
+        });
+    }
+
+    // update tampilan soal (pinyin + hanzi)
+    function updateQuestionDisplay() {
+        if (!currentGameActive) return;
+        const q = shuffledQuestions[currentIndex];
+        pinyinDisplay.innerText = q.pinyin;
+        hanziDisplay.innerText = q.hanzi;
+        renderOptionsForCurrent();
+    }
+
+    // timer logic
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function startTimer() {
+        if (timerInterval) stopTimer();
+        timeLeft = 10;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+            if (!currentGameActive) return;
+            timeLeft -= 0.1;
+            updateTimerUI();
+            if (timeLeft <= 0) {
+                // waktu habis -> game over, reset ke nama baru
+                stopTimer();
+                if (currentGameActive) {
+                    alert(`⏰ Waktu habis, ${playerName}! Skor kembali ke 0. Mulai lagi dengan nama baru.`);
+                    resetToNamePrompt();
+                }
+            }
+        }, 100);
+    }
+
+    function updateTimerUI() {
+        const displaySec = Math.ceil(timeLeft);
+        timerTextSpan.innerText = displaySec >= 0 ? displaySec : 0;
+        let percent = (timeLeft / 10) * 100;
+        percent = Math.max(0, Math.min(100, percent));
+        timerBar.style.width = percent + "%";
+        if (timeLeft <= 2) {
+            timerBar.style.backgroundColor = "#f44336";
+        } else {
+            timerBar.style.backgroundColor = "#66bb6a";
+        }
+    }
+
+    // menangani jawaban
+    function handleAnswer(selectedHanzi) {
+        if (!currentGameActive) return;
+        const correctHanzi = shuffledQuestions[currentIndex].hanzi;
+        if (selectedHanzi === correctHanzi) {
+            // JAWABAN BENAR
+            currentScoreVal++;
+            scoreSpan.innerText = currentScoreVal;
+            
+            // cek apakah sudah mencapai soal terakhir?
+            const isLastQuestion = (currentIndex + 1 === shuffledQuestions.length);
+            if (isLastQuestion) {
+                // SELESAI! SEMUA KOSAKATA TERJAWAB DENGAN BENAR
+                stopTimer();
+                currentGameActive = false;
+                // Tampilkan kembang api meriah
+                fireConfettiFull();
+                setTimeout(() => {
+                    alert(`🎉 SELAMAT, ${playerName}! 🎉\nKamu berhasil menjawab semua ${TOTAL_WORDS} kosakata dengan benar!\nSkor akhir: ${currentScoreVal}/${TOTAL_WORDS}`);
+                    // setelah selesai, kembali ke input nama
+                    resetToNamePrompt();
+                }, 200);
+                return;
+            }
+            
+            // Lanjut ke soal berikutnya
+            currentIndex++;
+            updateQuestionDisplay();
+            // reset timer
+            stopTimer();
+            startTimer();
+        } else {
+            // JAWABAN SALAH -> GAME OVER (reset dengan nama baru)
+            stopTimer();
+            alert(`❌ Salah! Jawaban yang benar adalah: ${correctHanzi} ❌\nPermainan diulang dari awal. Masukkan nama baru.`);
+            resetToNamePrompt();
+        }
+    }
+
+    // efek kembang api meriah (multi burst)
+    function fireConfettiFull() {
+        // Semprotkan confetti berulang
+        canvasConfetti({ particleCount: 180, spread: 100, origin: { y: 0.6 }, startVelocity: 25, colors: ['#ff9800', '#4caf50', '#2196f3', '#ffeb3b'] });
+        canvasConfetti({ particleCount: 120, spread: 130, origin: { y: 0.7, x: 0.2 }, startVelocity: 20 });
+        canvasConfetti({ particleCount: 120, spread: 130, origin: { y: 0.7, x: 0.8 }, startVelocity: 20 });
+        setTimeout(() => {
+            canvasConfetti({ particleCount: 300, spread: 80, origin: { y: 0.5 }, startVelocity: 18, decay: 0.9 });
+        }, 150);
+        setTimeout(() => {
+            canvasConfetti({ particleCount: 400, spread: 120, origin: { y: 0.4 }, startVelocity: 22 });
+        }, 400);
+    }
+
+    // reset ke form nama (bersihkan game, munculkan form nama)
+    function resetToNamePrompt() {
+        // nonaktifkan game aktif
+        if (currentGameActive) {
+            stopTimer();
+            currentGameActive = false;
+        }
+        // reset state
+        currentScoreVal = 0;
+        currentIndex = 0;
+        shuffledQuestions = [];
+        // sembunyikan game area, tampilkan name section
+        gameArea.classList.add('hidden');
+        nameSection.classList.remove('hidden');
+        // bersihkan input nama
+        playerNameInput.value = "";
+        playerNameInput.disabled = false;
+        startBtn.disabled = false;
+    }
+
+    // memulai game dengan nama tertentu dan urutan acak baru
+    function startGameWithName(name) {
+        if (!name || name.trim() === "") {
+            alert("Harap masukkan nama terlebih dahulu!");
+            return false;
+        }
+        playerName = name.trim();
+        // reset state game
+        if (timerInterval) stopTimer();
+        currentGameActive = true;
+        currentScoreVal = 0;
+        currentIndex = 0;
+        // buat urutan pertanyaan baru dan acak (setiap mulai ulang berbeda)
+        shuffledQuestions = buildRandomQuestions();
+        
+        // update tampilan stats
+        scoreSpan.innerText = "0";
+        totalQuestionsSpan.innerText = TOTAL_WORDS;
+        playerNameDisplay.innerText = playerName;
+        
+        // tampilkan game area & sembunyikan form nama
+        nameSection.classList.add('hidden');
+        gameArea.classList.remove('hidden');
+        
+        // tampilkan soal pertama
+        updateQuestionDisplay();
+        // mulai timer
+        startTimer();
+        return true;
+    }
+
+    // event: mulai dari form
+    startBtn.addEventListener('click', () => {
+        const rawName = playerNameInput.value;
+        if (!rawName.trim()) {
+            alert("Nama tidak boleh kosong! Masukkan namamu yaa.");
+            return;
+        }
+        startGameWithName(rawName);
+    });
+
+    // tombol restart (di dalam game) -> kembali ke form nama
+    restartBtn.addEventListener('click', () => {
+        if (currentGameActive) {
+            stopTimer();
+            currentGameActive = false;
+        }
+        resetToNamePrompt();
+    });
+
+    // tekan enter pada input nama
+    playerNameInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            startBtn.click();
+        }
+    });
+
+    // proteksi F12, dll
+    document.onkeydown = (e) => {
+        if (e.keyCode === 123 || (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) || (e.ctrlKey && e.keyCode === 85)) {
+            e.preventDefault();
+            return false;
+        }
+    };
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // inisialisasi awal: tampilkan form nama
+    // Tidak ada game aktif sampai user klik start
+    // pastikan totalQuestionsSpan terisi saat game tampil
+    totalQuestionsSpan.innerText = TOTAL_WORDS;
+</script>
+</body>
+</html>
